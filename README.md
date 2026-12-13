@@ -62,6 +62,7 @@ Organizes the generated report into:
 |---|---|
 | Python | Core application logic |
 | Streamlit | User interface |
+| Streamlit Authentication | Google OAuth (OpenID Connect) and email allowlist |
 | Hindsight | Historical memory retrieval and reflection |
 | python-dotenv | Environment variable management |
 | Regular Expressions | Text processing and evidence classification |
@@ -109,6 +110,7 @@ The `.env` file contains local configuration and must never be committed to Git.
 - Git
 - Hindsight Cloud account and API credentials
 
+
 ### Step 1: Clone the repository
 
 ```bash
@@ -150,7 +152,23 @@ Replace the placeholder values with your actual configuration.
 
 Never publish API credentials.
 
-### Step 6: Run the application
+### Step 6: Configure Google Authentication
+
+OpsMemory uses Streamlit's native Google authentication (OpenID Connect).
+
+1. Create a Google OAuth 2.0 Client ID in Google Cloud Console.
+2. Configure the authorized redirect URI:
+   - Local: `http://localhost:8501/oauth2callback`
+   - Production: `https://your-app-url/oauth2callback`
+3. Create `.streamlit/secrets.toml` in the project root.
+4. Configure the following sections:
+   - `[auth]` for Google OAuth credentials and redirect URI.
+   - `[access]` for the approved email addresses.
+5. Never commit `secrets.toml` or expose OAuth credentials.
+
+Only email addresses included in the approved-email allowlist can access the application.
+
+### Step 7: Run the application
 
 ```bash
 cd backend
@@ -194,6 +212,9 @@ The three scenarios produced the intended high-level behaviour during manual tes
 - API credentials are stored in environment variables.
 - `.env` files are excluded through `.gitignore`.
 - Virtual environments are excluded from version control.
+- Google authentication is handled through Streamlit's native OIDC support.
+- Access is restricted to email addresses in the approved-email allowlist.
+- OAuth credentials and approved email settings are stored in Streamlit secrets, not committed to Git.
 - The application uses historical incident information supplied to the memory system.
 - No live production credentials should be included in sample datasets or public repositories.
 

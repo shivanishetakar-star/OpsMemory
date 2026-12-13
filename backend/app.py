@@ -78,6 +78,43 @@ st.set_page_config(
     layout="centered"
 )
 
+
+# Google Authentication
+if not st.user.is_logged_in:
+    st.title("🧠 OpsMemory")
+    st.subheader("AI Incident Response Agent")
+    st.write("Sign in with your approved Google account.")
+
+    if st.button("Continue with Google"):
+        st.login()
+
+    st.stop()
+
+# Email authorization
+user_email = str(st.user.email or "").strip().casefold()
+
+allowed_emails = {
+    email.strip().casefold()
+    for email in st.secrets["access"]["allowed_emails"]
+}
+
+if user_email not in allowed_emails:
+    st.title("🧠 OpsMemory")
+    st.error("Access denied. Your email is not authorized.")
+
+    if st.button("Sign out"):
+        st.logout()
+
+    st.stop()
+
+# Authorized user
+with st.sidebar:
+    st.caption("Signed in as")
+    st.write(user_email)
+
+    if st.button("Sign out", use_container_width=True):
+        st.logout()
+
 st.title("🧠 OpsMemory")
 st.subheader("AI Incident Response Agent")
 

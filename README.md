@@ -168,6 +168,18 @@ OpsMemory uses Streamlit's native Google authentication (OpenID Connect).
 
 Only email addresses included in the approved-email allowlist can access the application.
 
+### Streamlit Community Cloud Configuration
+
+When deploying to Streamlit Community Cloud, add the following Hindsight credentials in the app Settings > Secrets:
+
+```toml
+HINDSIGHT_API_KEY = "your_api_key"
+HINDSIGHT_BASE_URL = "your_base_url"
+HINDSIGHT_BANK_ID = "your_bank_id"
+```
+
+Keep these three credentials at the top level of the TOML file, before the `[auth]` section. Keep Google OAuth settings under `[auth]` and approved emails under `[access]`. Never commit or share secrets.
+
 ### Step 7: Run the application
 
 ```bash
@@ -205,7 +217,13 @@ The prototype was manually evaluated using three regression scenarios.
 
 The three scenarios produced the intended high-level behaviour during manual testing.
 
-**Testing limitation:** These are manually executed regression scenarios, not an automated unit-test suite. Hindsight retrieval and AI-generated output can vary depending on the available memories and model response.
+Automated unit tests cover memory classification, investigation result handling, configuration validation, and safe error translation. Run them from the repository root using:
+
+```bash
+python -m pytest backend/tests -q
+```
+
+Hindsight retrieval and AI-generated output can vary depending on the available memories and model response.
 
 ## 10. Security Considerations
 

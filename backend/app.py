@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 import streamlit as st
@@ -78,7 +79,12 @@ deployment = st.text_input("Deployment", "v2.8")
 if st.button("🔍 Investigate Incident", use_container_width=True):
 
     try:
-        config = load_config()
+        config_values = {
+            "HINDSIGHT_API_KEY": st.secrets.get("HINDSIGHT_API_KEY") or os.getenv("HINDSIGHT_API_KEY", ""),
+            "HINDSIGHT_BASE_URL": st.secrets.get("HINDSIGHT_BASE_URL") or os.getenv("HINDSIGHT_BASE_URL", ""),
+            "HINDSIGHT_BANK_ID": st.secrets.get("HINDSIGHT_BANK_ID") or os.getenv("HINDSIGHT_BANK_ID", ""),
+        }
+        config = load_config(config_values)
     except ConfigurationError as exc:
         st.error(exc.user_message)
     else:
